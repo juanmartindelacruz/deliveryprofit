@@ -1,0 +1,481 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Calculate your delivery earnings, vehicle expenses and real hourly profit.">
+<title>DeliveryProfit - Work smarter. Keep more.</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #101827;
+    color: #f8fafc;
+    line-height: 1.5;
+}
+
+.container {
+    max-width: 800px;
+    margin: auto;
+    padding: 24px 18px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid #334155;
+    padding-bottom: 20px;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: bold;
+}
+
+.logo span {
+    color: #22c55e;
+}
+
+.subtitle {
+    color: #94a3b8;
+}
+
+.language {
+    background: #1e293b;
+    color: white;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    padding: 10px;
+    cursor: pointer;
+}
+
+h1 {
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.panel {
+    background: #1e293b;
+    border: 1px solid #334155;
+    padding: 22px;
+    border-radius: 16px;
+    margin-top: 24px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+label {
+    display: block;
+    font-size: 14px;
+    color: #cbd5e1;
+    margin-bottom: 7px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    background: #101827;
+    color: white;
+    font-size: 16px;
+}
+
+input:focus {
+    outline: 2px solid #22c55e;
+}
+
+button.calculate {
+    width: 100%;
+    padding: 15px;
+    margin-top: 22px;
+    background: #22c55e;
+    color: #052e16;
+    border: none;
+    border-radius: 9px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button.calculate:hover {
+    background: #4ade80;
+}
+
+.result {
+    background: #101827;
+    border-radius: 12px;
+    padding: 18px;
+}
+
+.amount {
+    font-size: 29px;
+    font-weight: bold;
+    color: #4ade80;
+}
+
+.detail {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #334155;
+}
+
+.status {
+    margin-top: 20px;
+    padding: 16px;
+    border-radius: 10px;
+    font-weight: bold;
+}
+
+.good {
+    background: #14532d;
+    color: #bbf7d0;
+}
+
+.warning {
+    background: #422006;
+    color: #fde68a;
+}
+
+footer {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 13px;
+    padding: 30px 0;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 520px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    h1 {
+        font-size: 26px;
+    }
+
+    .logo {
+        font-size: 22px;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<main class="container">
+
+<header>
+    <div>
+        <div class="logo">Delivery<span>Profit</span></div>
+        <small class="subtitle" data-i18n="slogan">
+            Work smarter. Keep more.
+        </small>
+    </div>
+
+    <button class="language" id="languageButton" type="button">
+        Español
+    </button>
+</header>
+
+<h1 data-i18n="headline">Is your delivery worth it?</h1>
+
+<p class="subtitle" data-i18n="intro">
+    Know your estimated profit before accepting a delivery offer.
+</p>
+
+<form class="panel" id="calculator">
+
+    <h2 data-i18n="offer">Delivery offer</h2>
+
+    <div class="grid">
+
+        <div>
+            <label for="payment" data-i18n="payment">Offer payment ($)</label>
+            <input type="number" id="payment" value="100" min="0" step="0.01" required>
+        </div>
+
+        <div>
+            <label for="hours" data-i18n="hours">Total hours</label>
+            <input type="number" id="hours" value="4.5" min="0.01" step="0.01" required>
+        </div>
+
+        <div>
+            <label for="miles" data-i18n="miles">Total miles</label>
+            <input type="number" id="miles" value="90" min="0" step="0.1" required>
+        </div>
+
+        <div>
+            <label for="mpg" data-i18n="mpg">Vehicle efficiency (MPG)</label>
+            <input type="number" id="mpg" value="25" min="0.1" step="0.1" required>
+        </div>
+
+        <div>
+            <label for="gas" data-i18n="gas">Gas price per gallon ($)</label>
+            <input type="number" id="gas" value="3" min="0" step="0.01" required>
+        </div>
+
+        <div>
+            <label for="wear" data-i18n="wear">Vehicle wear per mile ($)</label>
+            <input type="number" id="wear" value="0.20" min="0" step="0.01" required>
+        </div>
+
+        <div>
+            <label for="other" data-i18n="other">Other expenses ($)</label>
+            <input type="number" id="other" value="0" min="0" step="0.01" required>
+        </div>
+
+        <div>
+            <label for="target" data-i18n="target">Desired hourly profit ($)</label>
+            <input type="number" id="target" value="20" min="0" step="0.01" required>
+        </div>
+
+    </div>
+
+    <p class="subtitle" data-i18n="hint">
+        Include travel to pickup, deliveries and the return trip. Initial values are examples.
+    </p>
+
+    <button class="calculate" type="submit" data-i18n="calculate">
+        Calculate my profit
+    </button>
+
+</form>
+
+<section class="panel" id="results" aria-live="polite" hidden>
+
+    <h2 data-i18n="results">Your results</h2>
+
+    <div class="grid">
+
+        <div class="result">
+            <label data-i18n="profit">Estimated profit</label>
+            <div class="amount" id="profit">$0.00</div>
+        </div>
+
+        <div class="result">
+            <label data-i18n="hourly">Profit per hour</label>
+            <div class="amount" id="hourly">$0.00</div>
+        </div>
+
+    </div>
+
+    <div class="detail">
+        <span data-i18n="fuel">Fuel cost</span>
+        <strong id="fuel">$0.00</strong>
+    </div>
+
+    <div class="detail">
+        <span data-i18n="maintenance">Vehicle wear</span>
+        <strong id="maintenance">$0.00</strong>
+    </div>
+
+    <div class="detail">
+        <span data-i18n="other">Other expenses ($)</span>
+        <strong id="extra">$0.00</strong>
+    </div>
+
+    <div class="detail">
+        <span data-i18n="expenses">Total expenses</span>
+        <strong id="expenses">$0.00</strong>
+    </div>
+
+    <div class="detail">
+        <span data-i18n="minimum">Minimum recommended offer</span>
+        <strong id="minimum">$0.00</strong>
+    </div>
+
+    <div id="status" class="status"></div>
+
+</section>
+
+<footer>
+    <p data-i18n="disclaimer">
+        Estimates before taxes. Actual costs may vary.
+        Include any applicable tolls, parking and other expenses.
+    </p>
+    <p>© 2026 DeliveryProfit</p>
+</footer>
+
+</main>
+
+<script>
+
+let language = "en";
+
+const translations = {
+    en: {
+        slogan: "Work smarter. Keep more.",
+        headline: "Is your delivery worth it?",
+        intro: "Know your estimated profit before accepting a delivery offer.",
+        offer: "Delivery offer",
+        payment: "Offer payment ($)",
+        hours: "Total hours",
+        miles: "Total miles",
+        mpg: "Vehicle efficiency (MPG)",
+        gas: "Gas price per gallon ($)",
+        wear: "Vehicle wear per mile ($)",
+        other: "Other expenses ($)",
+        target: "Desired hourly profit ($)",
+        hint: "Include travel to pickup, deliveries and the return trip. Initial values are examples.",
+        calculate: "Calculate my profit",
+        results: "Your results",
+        profit: "Estimated profit",
+        hourly: "Profit per hour",
+        fuel: "Fuel cost",
+        maintenance: "Vehicle wear",
+        expenses: "Total expenses",
+        minimum: "Minimum recommended offer",
+        good: "This offer meets your hourly goal.",
+        bad: "This offer is below your hourly goal.",
+        disclaimer: "Estimates before taxes. Actual costs may vary. Include any applicable tolls, parking and other expenses."
+    },
+
+    es: {
+        slogan: "Trabaja mejor. Gana más.",
+        headline: "¿Vale la pena esta entrega?",
+        intro: "Conoce tu ganancia estimada antes de aceptar una oferta.",
+        offer: "Oferta de entrega",
+        payment: "Pago ofrecido ($)",
+        hours: "Horas totales",
+        miles: "Millas totales",
+        mpg: "Rendimiento del vehículo (MPG)",
+        gas: "Precio de gasolina por galón ($)",
+        wear: "Desgaste por milla ($)",
+        other: "Otros gastos ($)",
+        target: "Ganancia deseada por hora ($)",
+        hint: "Incluye el viaje a la recogida, las entregas y el regreso. Los valores iniciales son ejemplos.",
+        calculate: "Calcular mi ganancia",
+        results: "Tus resultados",
+        profit: "Ganancia estimada",
+        hourly: "Ganancia por hora",
+        fuel: "Costo de combustible",
+        maintenance: "Desgaste del vehículo",
+        expenses: "Gastos totales",
+        minimum: "Oferta mínima recomendada",
+        good: "Esta oferta cumple tu objetivo por hora.",
+        bad: "Esta oferta no alcanza tu objetivo por hora.",
+        disclaimer: "Estimaciones antes de impuestos. Los costos reales pueden variar. Incluye peajes, estacionamiento y otros gastos aplicables."
+    }
+};
+
+const form = document.getElementById("calculator");
+const results = document.getElementById("results");
+
+function getValue(id) {
+    return document.getElementById(id).valueAsNumber;
+}
+
+function money(value) {
+    return new Intl.NumberFormat(
+        language === "en" ? "en-US" : "es-US",
+        {
+            style: "currency",
+            currency: "USD"
+        }
+    ).format(value);
+}
+
+function calculate() {
+
+    if (!form.checkValidity()) {
+        results.hidden = true;
+        form.reportValidity();
+        return;
+    }
+
+    const payment = getValue("payment");
+    const hours = getValue("hours");
+    const miles = getValue("miles");
+    const mpg = getValue("mpg");
+    const gas = getValue("gas");
+    const wear = getValue("wear");
+    const other = getValue("other");
+    const target = getValue("target");
+
+    const fuel = (miles / mpg) * gas;
+    const maintenance = miles * wear;
+    const expenses = fuel + maintenance + other;
+    const profit = payment - expenses;
+    const hourly = profit / hours;
+    const minimum = target * hours + expenses;
+
+    document.getElementById("fuel").textContent = money(fuel);
+    document.getElementById("maintenance").textContent = money(maintenance);
+    document.getElementById("extra").textContent = money(other);
+    document.getElementById("expenses").textContent = money(expenses);
+    document.getElementById("profit").textContent = money(profit);
+    document.getElementById("hourly").textContent = money(hourly);
+    document.getElementById("minimum").textContent = money(minimum);
+
+    document.getElementById("profit").style.color =
+        profit >= 0 ? "#4ade80" : "#f87171";
+
+    document.getElementById("hourly").style.color =
+        hourly >= target ? "#4ade80" : "#fbbf24";
+
+    const status = document.getElementById("status");
+
+    if (hourly >= target) {
+        status.className = "status good";
+        status.textContent = translations[language].good;
+    } else {
+        status.className = "status warning";
+        status.textContent = translations[language].bad;
+    }
+
+    results.hidden = false;
+}
+
+form.addEventListener("submit", function(event) {
+    event.preventDefault();
+    calculate();
+});
+
+form.addEventListener("input", function() {
+    results.hidden = true;
+});
+
+document.getElementById("languageButton").addEventListener("click", function() {
+
+    language = language === "en" ? "es" : "en";
+
+    document.documentElement.lang = language;
+
+    document.querySelectorAll("[data-i18n]").forEach(function(element) {
+        const key = element.dataset.i18n;
+        element.textContent = translations[language][key];
+    });
+
+    this.textContent = language === "en" ? "Español" : "English";
+
+    if (!results.hidden) {
+        calculate();
+    }
+});
+
+</script>
+
+</body>
+</html>
